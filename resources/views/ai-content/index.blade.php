@@ -220,6 +220,34 @@
                             </p>
                         </div>
 
+                                                {{-- TOMBOL AKSI KONTEN --}}
+                        <div class="mt-5 pt-4 border-t flex gap-3">
+
+                            <a href="{{ route('ai-content.edit', [$product, $content]) }}"
+                               class="px-4 py-2 rounded-lg bg-blue-600
+                                      text-white text-sm font-semibold
+                                      hover:bg-blue-700">
+                                ✏️ Edit Konten
+                            </a>
+
+                            <form method="POST"
+                                  action="{{ route('ai-content.destroy', [$product, $content]) }}"
+                                  onsubmit="return confirm('Yakin ingin menghapus konten ini?')">
+
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit"
+                                        class="px-4 py-2 rounded-lg bg-red-600
+                                               text-white text-sm font-semibold
+                                               hover:bg-red-700">
+                                    🗑 Hapus
+                                </button>
+
+                            </form>
+
+                        </div>
+
                     </div>
 
                 @empty

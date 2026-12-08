@@ -179,4 +179,86 @@ Ketentuan:
             );
         }
     }
+
+
+    // MENAMPILKAN HALAMAN EDIT
+    public function edit(Product $product, ProductContent $content)
+    {
+        abort_unless($product->user_id === Auth::id(), 403);
+
+        abort_unless(
+            $content->user_id === Auth::id() &&
+            $content->product_id === $product->id,
+            404
+        );
+
+        return view('ai-content.edit', compact(
+            'product',
+            'content'
+        ));
+    }
+
+    // MENYIMPAN PERUBAHAN KONTEN
+    public function update(
+        Request $request,
+        Product $product,
+        ProductContent $content
+    ) {
+        abort_unless($product->user_id === Auth::id(), 403);
+
+        abort_unless(
+            $content->user_id === Auth::id() &&
+            $content->product_id === $product->id,
+            404
+        );
+
+        $request->merge([
+            'hashtags' => collect(
+                explode(',', $request->input('hashtags_text', ''))
+            )->map(fn ($tag) => trim($tag))
+             ->filter()
+             ->values()
+             ->all(),
+        ]);
+
+        $data = $request->validate([
+            'platform' => 'required|in:TikTok,Instagram,YouTube',
+            'content_type' => 'required|in:Video,Caption,Review',
+            'hook' => 'nullable|string|max:255',
+            'title' => 'nullable|string|max:255',
+            'caption' => 'nullable|string',
+            'hashtags' => 'nullable|array',
+            'hashtags.*' => 'string|max:100',
+            'video_script' => 'nullable|string',
+            'call_to_action' => 'nullable|string',
+            'status' => 'required|in:draft,review,published',
+        ]);
+
+        $content->update($data);
+
+        return redirect()
+            ->route('ai-content.index', $product)
+            ->with('success', 'Konten berhasil diperbarui.');
+    }
+
+    // MENGHAPUS KONTEN
+    public function destroy(
+        Product $product,
+        ProductContent $content
+    ) {
+        abort_unless($product->user_id === Auth::id(), 403);
+
+        abort_unless(
+            $content->user_id === Auth::id() &&
+            $content->product_id === $product->id,
+            404
+        );
+
+        $content->delete();
+
+        return redirect()
+            ->route('ai-content.index', $product)
+            ->with('success', 'Konten berhasil dihapus.');
+    }
+
 }

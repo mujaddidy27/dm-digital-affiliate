@@ -47,6 +47,20 @@ Route::middleware('auth')->group(function () {
     Route::post('/products/{product}/ai-content',
     [AIContentController::class, 'generate']
     )->name('ai-content.generate');
+    // EDIT KONTEN
+Route::get('/products/{product}/ai-content/{content}/edit',
+    [AIContentController::class, 'edit']
+)->name('ai-content.edit');
+
+// UPDATE KONTEN
+Route::put('/products/{product}/ai-content/{content}',
+    [AIContentController::class, 'update']
+)->name('ai-content.update');
+
+// HAPUS KONTEN
+Route::delete('/products/{product}/ai-content/{content}',
+    [AIContentController::class, 'destroy']
+)->name('ai-content.destroy');
 });
 
 require __DIR__.'/auth.php';
